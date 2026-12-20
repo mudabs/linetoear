@@ -15,6 +15,7 @@ coverage/
 *.pem
 *.key
 secrets.*
+!src-tauri/src/secrets.rs
 
 # Downloaded model weights & voice data
 models/
