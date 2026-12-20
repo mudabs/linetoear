@@ -874,6 +874,12 @@ pub fn run() {
                 first_run,
             });
 
+            // Create windows only now: their pages call commands that need
+            // AppState, and bundled assets can load before `setup` finishes.
+            for cfg in app.config().app.windows.clone() {
+                tauri::WebviewWindowBuilder::from_config(&handle, &cfg)?.build()?;
+            }
+
             let s = st(&handle);
             s.shortcuts
                 .register_with_fallbacks(&handle, &settings.read_shortcut, false, on_action);

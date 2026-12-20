@@ -15,6 +15,7 @@
     "windows": [
       {
         "label": "settings",
+        "create": false,
         "title": "Line to Ear — Settings",
         "url": "settings.html",
         "width": 880,
@@ -26,6 +27,7 @@
       },
       {
         "label": "player",
+        "create": false,
         "title": "Line to Ear",
         "url": "player.html",
         "width": 500,
