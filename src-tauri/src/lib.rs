@@ -505,8 +505,17 @@ fn player_command(app: AppHandle, cmd: String, value: Option<f32>) -> Result<(),
 
 #[tauri::command]
 fn read_text(app: AppHandle, text: String) -> Result<u64, String> {
+    // Timed from when the command arrives, so Diagnostics shows real cold/warm figures.
+    let t = Instant::now();
     let provider = st(&app).settings.read().provider;
-    read_text_with(&app, &text, ReadSource::Clipboard, provider, None, None)
+    read_text_with(
+        &app,
+        &text,
+        ReadSource::Clipboard,
+        provider,
+        Some(t),
+        Some(t),
+    )
 }
 
 #[tauri::command]
