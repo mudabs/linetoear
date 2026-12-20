@@ -1,0 +1,48 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+src-tauri/target/
+src-tauri/gen/schemas/
+target/
+*.tsbuildinfo
+coverage/
+
+# Secrets — never commit keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+
+# Downloaded model weights & voice data
+models/
+*.onnx
+*.ort
+*.bin
+*.tar.bz2
+espeak-ng-data/
+voices/
+
+# Generated audio & demo media
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.opus
+*.m4a
+*.mp4
+*.webm
+*.gif
+demo/out/
+
+# Logs & OS / editor noise
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp

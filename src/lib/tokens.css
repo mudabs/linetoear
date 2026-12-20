@@ -1,0 +1,80 @@
+/* Line to Ear design tokens — "night desk" palette with a warm highlighter accent. */
+:root {
+  --ink-950: #0d0f1e;
+  --ink-900: #14172b;
+  --ink-850: #1a1d35;
+  --ink-800: #21253f;
+  --ink-700: #2d3252;
+  --ink-600: #3d4369;
+  --ink-400: #7d83ad;
+  --ink-300: #a4a9cc;
+  --ink-100: #e7e8f5;
+  --white: #ffffff;
+
+  --amber: #ffc857;
+  --coral: #ff7a59;
+  --accent-grad: linear-gradient(90deg, var(--amber), var(--coral));
+  --sky: #74c0fc;
+  --mint: #63e6be;
+  --rose: #ff8787;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 12px 32px rgba(5, 6, 20, 0.45), 0 2px 6px rgba(5, 6, 20, 0.35);
+  --focus: 0 0 0 2px var(--ink-900), 0 0 0 4px var(--amber);
+
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink-100);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
