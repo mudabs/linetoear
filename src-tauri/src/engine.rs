@@ -142,7 +142,8 @@ impl Session {
 
 pub struct Engine {
     host: Arc<dyn EngineHost>,
-    mixer: Mixer,
+    /// `None` until an output device is available; each read tries again.
+    mixer: Mutex<Option<Mixer>>,
     current: Mutex<Option<Arc<Session>>>,
     next_id: AtomicU64,
     speed: Arc<Mutex<f32>>,
@@ -178,21 +179,27 @@ fn open_output() -> Result<Mixer, String> {
 }
 
 impl Engine {
-    pub fn new(
-        host: Arc<dyn EngineHost>,
-        speed: f32,
-        metrics: Arc<Metrics>,
-    ) -> Result<Self, String> {
-        Ok(Self {
+    pub fn new(host: Arc<dyn EngineHost>, speed: f32, metrics: Arc<Metrics>) -> Self {
+        // A PC can start without speakers; that shouldn't stop the app.
+        let mixer = open_output().inspect_err(|e| log::warn!("{e}")).ok();
+        Self {
             host,
-            mixer: open_output()?,
+            mixer: Mutex::new(mixer),
             current: Mutex::new(None),
             next_id: AtomicU64::new(1),
             speed: Arc::new(Mutex::new(speed)),
             metrics,
             last_state: Mutex::new(PlayerState::idle(speed)),
             unfinished: Mutex::new(None),
-        })
+        }
+    }
+
+    fn output(&self) -> Result<Mixer, String> {
+        let mut mixer = self.mixer.lock();
+        if mixer.is_none() {
+            *mixer = Some(open_output()?);
+        }
+        Ok(mixer.clone().expect("opened above"))
     }
 
     pub fn last_state(&self) -> PlayerState {
@@ -241,6 +248,24 @@ impl Engine {
     pub fn start(self: &Arc<Self>, req: ReadRequest) -> u64 {
         self.stop_current();
         *self.unfinished.lock() = None;
+        let mixer = match self.output() {
+            Ok(m) => m,
+            Err(message) => {
+                log::warn!("{message}");
+                return self.show_message(
+                    Status::Error,
+                    None,
+                    Some(PlayerError {
+                        message:
+                            "No sound output found. Connect speakers or headphones, then try again."
+                                .into(),
+                        offer_local: false,
+                        open_settings: false,
+                    }),
+                    Some(req.source),
+                );
+            }
+        };
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
         let n = req.sentences.len();
         let session = Arc::new(Session {
@@ -259,7 +284,7 @@ impl Engine {
             cancelled: AtomicBool::new(false),
             paused: AtomicBool::new(false),
             replay: AtomicBool::new(false),
-            sink: Sink::connect_new(&self.mixer),
+            sink: Sink::connect_new(&mixer),
         });
         *self.current.lock() = Some(session.clone());
 

@@ -857,12 +857,7 @@ pub fn run() {
             let host = Arc::new(Host {
                 app: handle.clone(),
             });
-            let engine = Arc::new(Engine::new(host, settings.speed, metrics.clone()).map_err(
-                |e| {
-                    log::error!("{e}");
-                    e
-                },
-            )?);
+            let engine = Arc::new(Engine::new(host, settings.speed, metrics.clone()));
             let kokoro = Arc::new(KokoroSynth::new(kokoro_dir.clone()));
             if first_run {
                 let _ = settings.save(&config_dir);
