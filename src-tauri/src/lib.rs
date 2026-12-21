@@ -900,6 +900,7 @@ pub fn run() {
             );
             build_tray(&handle)?;
             window::init_player(&handle);
+            window::style_settings_frame(&handle);
 
             if settings.preload_model
                 && kokoro::is_installed(&kokoro_dir)
@@ -923,8 +924,8 @@ pub fn run() {
             }
             Ok(())
         })
-        .on_window_event(|w, ev| {
-            if let WindowEvent::CloseRequested { api, .. } = ev {
+        .on_window_event(|w, ev| match ev {
+            WindowEvent::CloseRequested { api, .. } => {
                 // Windows hide instead of closing; the app lives in the tray.
                 api.prevent_close();
                 let _ = w.hide();
@@ -933,6 +934,10 @@ pub fn run() {
                     st(app).engine.stop();
                 }
             }
+            WindowEvent::ThemeChanged(_) if w.label() == window::SETTINGS => {
+                window::style_settings_frame(w.app_handle());
+            }
+            _ => {}
         })
         .invoke_handler(tauri::generate_handler![
             get_settings,

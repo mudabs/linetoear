@@ -1,0 +1,69 @@
+/* Settings theme: warm paper in light mode, neutral charcoal in dark mode.
+   Scoped by attribute so it outranks the player's tokens in any bundle order. */
+html[data-page="settings"] {
+  color-scheme: light;
+
+  --bg: #faf8f4;
+  --sidebar: #f3f0ea;
+  --surface: #fffefb;
+  --control: #ffffff;
+  --hover: rgba(70, 55, 30, 0.06);
+  --selected: rgba(70, 55, 30, 0.1);
+  --line: rgba(70, 55, 30, 0.12);
+  --line-strong: rgba(70, 55, 30, 0.24);
+  --knob-off: #8d877c;
+
+  --text: #211e1a;
+  --text-2: #655f56;
+
+  --accent: #b9771f;
+  --accent-text: #85550f;
+  --accent-soft: rgba(201, 138, 43, 0.13);
+  --primary: #e2ab52;
+  --primary-hover: #d99f42;
+  --on-primary: #2b1d05;
+
+  --info: #245f94;
+  --info-soft: rgba(36, 95, 148, 0.07);
+  --good: #1f6f4d;
+  --bad: #a8322b;
+  --bad-soft: rgba(168, 50, 43, 0.08);
+
+  --tip-bg: #2b2925;
+  --tip-text: #faf8f4;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-page="settings"] {
+    color-scheme: dark;
+
+    --bg: #1f1f1e;
+    --sidebar: #191918;
+    --surface: #272726;
+    --control: #30302f;
+    --hover: rgba(255, 255, 255, 0.05);
+    --selected: rgba(255, 255, 255, 0.09);
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --knob-off: #8c8b87;
+
+    --text: #ecebe8;
+    --text-2: #a5a39e;
+
+    --accent: #d9a04a;
+    --accent-text: #e6b769;
+    --accent-soft: rgba(217, 160, 74, 0.14);
+    --primary: #d9a04a;
+    --primary-hover: #e3ae5d;
+    --on-primary: #241804;
+
+    --info: #92c1ea;
+    --info-soft: rgba(146, 193, 234, 0.08);
+    --good: #7fcfa8;
+    --bad: #f09a92;
+    --bad-soft: rgba(240, 154, 146, 0.09);
+
+    --tip-bg: #3b3b39;
+    --tip-text: #f2f1ee;
+  }
+}

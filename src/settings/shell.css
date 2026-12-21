@@ -1,0 +1,212 @@
+/* Window shell: toolbar, sidebar and the scrolling content pane. */
+.shell {
+  --toolbar-h: 44px;
+  --nav-w: 212px;
+  --ease: cubic-bezier(0.3, 0, 0.1, 1);
+  display: grid;
+  grid-template: var(--toolbar-h) minmax(0, 1fr) / var(--nav-w) minmax(0, 1fr);
+  height: 100%;
+  transition: grid-template-columns 0.22s var(--ease);
+}
+.shell.collapsed {
+  --nav-w: 56px;
+}
+
+/* ---- toolbar ---- */
+.toolbar {
+  grid-area: 1 / 1 / 2 / -1;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 10px;
+  user-select: none;
+}
+.tool-btn,
+.window-controls button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+}
+.tool-btn {
+  width: 36px;
+  height: 32px;
+  border-radius: 7px;
+}
+.tool-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.window-controls {
+  display: flex;
+  height: 100%;
+}
+.window-controls button {
+  width: 46px;
+  height: 100%;
+}
+.window-controls button:focus-visible {
+  outline-offset: -3px;
+}
+.window-controls button:hover {
+  background: var(--selected);
+  color: var(--text);
+}
+.window-controls .close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.window-controls svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+/* ---- sidebar ---- */
+/* Icons sit 28 px from the left edge in both states, so only labels move. */
+.sidebar {
+  grid-area: 1 / 1 / 3 / 2;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--toolbar-h) 0 10px;
+  background: var(--sidebar);
+  box-shadow: inset -1px 0 var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  margin-bottom: 10px;
+  padding-left: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: padding 0.22s var(--ease);
+}
+.collapsed .brand {
+  padding-left: 16px;
+}
+.brand img {
+  flex: none;
+}
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+}
+.sidebar nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sidebar ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+.sidebar li {
+  position: relative;
+  min-width: 0;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-2);
+  font-size: 13.5px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.nav-item .icon {
+  flex: none;
+}
+.nav-item:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.nav-item:focus-visible {
+  outline-offset: -2px;
+}
+.nav-item[aria-current] {
+  background: var(--selected);
+  color: var(--text);
+  font-weight: 600;
+}
+.nav-item[aria-current] .icon {
+  color: var(--accent-text);
+}
+.nav-label,
+.brand-name {
+  transition: opacity 0.15s;
+}
+.collapsed .nav-label,
+.collapsed .brand-name {
+  opacity: 0;
+}
+.nav-tip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--tip-bg);
+  color: var(--tip-text);
+  font-size: 12.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-3px, -50%);
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+.nav-item:hover + .nav-tip,
+.nav-item:focus-visible + .nav-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* ---- content pane ---- */
+.content {
+  grid-area: 2 / 2;
+  overflow-y: auto;
+  padding: 12px 32px 48px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.content > * {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.content > .banner {
+  margin-bottom: 20px;
+}
+.loading {
+  padding-top: 20vh;
+  text-align: center;
+  color: var(--text-2);
+}
+
+@media (forced-colors: active) {
+  .nav-item[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

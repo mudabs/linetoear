@@ -7,9 +7,11 @@ export function About({ info }: SectionProps) {
         <h1>About Line to Ear</h1>
         <p className="lede">Highlight text. Hear it aloud. Version {info.version}.</p>
       </header>
-      <div className="group prose">
+      <div className="group">
         <h2>Open source</h2>
-        <p>Line to Ear's source code is MIT licensed. It is built with Tauri, Rust, React and TypeScript.</p>
+        <p className="prose">Line to Ear's source code is MIT licensed. It is built with Tauri, Rust, React and TypeScript.</p>
+      </div>
+      <div className="group prose">
         <h2>Voices and components</h2>
         <ul>
           <li>
@@ -19,8 +21,8 @@ export function About({ info }: SectionProps) {
             <strong>sherpa-onnx</strong> by k2-fsa (Apache-2.0) runs the model, using <strong>ONNX Runtime</strong> (MIT).
           </li>
           <li>
-            <strong>espeak-ng</strong> (GPL-3.0-or-later) pronounces words missing from the Kokoro lexicon. Because it is statically linked through sherpa-onnx,
-            binary releases of Line to Ear are distributed under the GPL-3.0; the source code itself remains MIT.
+            <strong>espeak-ng</strong> (GPL-3.0-or-later) pronounces words missing from the Kokoro lexicon. Because it is statically linked through sherpa-onnx, binary releases of Line to Ear are
+            distributed under the GPL-3.0; the source code itself remains MIT.
           </li>
           <li>
             <strong>Azure Speech</strong> is an optional Microsoft service used with your own key under your Azure agreement.

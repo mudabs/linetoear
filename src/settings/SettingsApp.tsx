@@ -5,16 +5,9 @@ import { Voices } from "./Voices";
 import { Expressive } from "./Expressive";
 import { Diagnostics } from "./Diagnostics";
 import { About } from "./About";
-
-const TABS = [
-  { id: "general", label: "General" },
-  { id: "voices", label: "Offline voices" },
-  { id: "expressive", label: "Expressive (Azure)" },
-  { id: "diagnostics", label: "Diagnostics" },
-  { id: "about", label: "About" },
-] as const;
-
-export type TabId = (typeof TABS)[number]["id"];
+import { Sidebar, type TabId } from "./Sidebar";
+import { Toolbar } from "./Toolbar";
+import { loadCollapsed, saveCollapsed } from "./sidebarState";
 
 export interface SectionProps {
   settings: Settings;
@@ -28,6 +21,12 @@ export function SettingsApp() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(loadCollapsed);
+
+  const toggleSidebar = () => {
+    setCollapsed(!collapsed);
+    saveCollapsed(!collapsed);
+  };
 
   useEffect(() => {
     Promise.all([api.getSettings(), api.appInfo(), api.modelStatus()])
@@ -58,42 +57,25 @@ export function SettingsApp() {
     [settings],
   );
 
-  if (!settings || !info) {
-    return <div className="loading">{error ?? "Loading…"}</div>;
-  }
-
-  const props: SectionProps = { settings, info, update, go: setTab };
+  const props: SectionProps | null = settings && info && { settings, info, update, go: setTab };
 
   return (
-    <div className="shell">
-      <aside className="nav">
-        <div className="brand">
-          <img src="/brand.svg" alt="" width={34} height={34} />
-          <div>
-            <div className="brand-name">Line to Ear</div>
-            <div className="brand-tag">Highlight text. Hear it aloud.</div>
-          </div>
-        </div>
-        <nav aria-label="Settings sections">
-          {TABS.map((t) => (
-            <button key={t.id} className={tab === t.id ? "nav-item active" : "nav-item"} aria-current={tab === t.id ? "page" : undefined} onClick={() => setTab(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </nav>
-        <div className="nav-foot">v{info.version}</div>
-      </aside>
-      <main className="content">
+    <div className={collapsed ? "shell collapsed" : "shell"}>
+      <Toolbar collapsed={collapsed} onToggleSidebar={toggleSidebar} />
+      <Sidebar tab={tab} collapsed={collapsed} onSelect={setTab} />
+      {/* Keyed by tab so every page opens scrolled to its heading. */}
+      <main className="content" key={tab}>
         {error && (
           <div className="banner error" role="alert">
             {error}
           </div>
         )}
-        {tab === "general" && <General {...props} />}
-        {tab === "voices" && <Voices {...props} />}
-        {tab === "expressive" && <Expressive {...props} />}
-        {tab === "diagnostics" && <Diagnostics {...props} />}
-        {tab === "about" && <About {...props} />}
+        {!props && !error && <div className="loading">Loading…</div>}
+        {props && tab === "general" && <General {...props} />}
+        {props && tab === "voices" && <Voices {...props} />}
+        {props && tab === "expressive" && <Expressive {...props} />}
+        {props && tab === "diagnostics" && <Diagnostics {...props} />}
+        {props && tab === "about" && <About {...props} />}
       </main>
     </div>
   );

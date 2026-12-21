@@ -62,6 +62,20 @@ pub fn player_visible(app: &AppHandle) -> bool {
     w.is_visible().unwrap_or(false)
 }
 
+/// The settings window draws its own toolbar. Windows still paints a thin
+/// frame around it in the system accent colour, so use a neutral one instead.
+pub fn style_settings_frame(app: &AppHandle) {
+    #[cfg(windows)]
+    if let Some(w) = app.get_webview_window(SETTINGS) {
+        let dark = matches!(w.theme(), Ok(tauri::Theme::Dark));
+        if let Ok(hwnd) = w.hwnd() {
+            win::set_border_color(hwnd.0 as isize, if dark { 0x3d3d3c } else { 0xd8d3ca });
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = app;
+}
+
 pub fn show_settings(app: &AppHandle) {
     if let Some(w) = app.get_webview_window(SETTINGS) {
         let _ = w.unminimize();
@@ -73,6 +87,7 @@ pub fn show_settings(app: &AppHandle) {
 #[cfg(windows)]
 mod win {
     use windows::Win32::Foundation::{HWND, POINT, RECT};
+    use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_BORDER_COLOR};
     use windows::Win32::Graphics::Gdi::{
         GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTONEAREST,
     };
@@ -85,6 +100,19 @@ mod win {
 
     fn hwnd(raw: isize) -> HWND {
         HWND(raw as *mut core::ffi::c_void)
+    }
+
+    /// `rgb` is 0xRRGGBB. Unsupported before Windows 11, where it is ignored.
+    pub fn set_border_color(raw: isize, rgb: u32) {
+        let bgr = (rgb & 0xff) << 16 | (rgb & 0xff00) | (rgb >> 16) & 0xff;
+        unsafe {
+            let _ = DwmSetWindowAttribute(
+                hwnd(raw),
+                DWMWA_BORDER_COLOR,
+                &bgr as *const u32 as *const core::ffi::c_void,
+                std::mem::size_of::<u32>() as u32,
+            );
+        }
     }
 
     pub fn hide(raw: isize) {

@@ -10,7 +10,10 @@ export function Voices({ settings, info, update }: SectionProps) {
   const [previewing, setPreviewing] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
-    api.modelStatus().then(setModel).catch((e) => setError(errorText(e)));
+    api
+      .modelStatus()
+      .then(setModel)
+      .catch((e) => setError(errorText(e)));
   }, []);
 
   useEffect(() => {
@@ -54,96 +57,104 @@ export function Voices({ settings, info, update }: SectionProps) {
   return (
     <div className="section">
       <header>
-        <h1>Offline voices</h1>
+        <h1>Offline Voices</h1>
         <p className="lede">Kokoro 82M runs on your CPU. After a one-time download, reading works with no internet connection.</p>
       </header>
 
       {error && <div className="banner error">{error}</div>}
 
-      <div className="group model-card">
-        <div className="model-head">
-          <div>
-            <h2>{model?.title ?? "Kokoro"}</h2>
-            <div className="field-desc">
-              {model?.installed
-                ? `Installed · ${formatBytes(model.diskBytes)} on disk${model.loaded ? ` · loaded${model.lastLoadMs ? ` in ${formatMs(model.lastLoadMs)}` : ""}` : " · loads on first read"}`
-                : `Not installed · ${formatBytes(model?.downloadBytes ?? 0)} download`}
+      <div className="group">
+        <h2>Voice model</h2>
+        <div className="rows">
+          <div className="field">
+            <div className="field-text">
+              <div className="field-label">{model?.title ?? "Kokoro"}</div>
+              <div className="field-desc">
+                {model?.installed
+                  ? `Installed · ${formatBytes(model.diskBytes)} on disk${model.loaded ? ` · loaded${model.lastLoadMs ? ` in ${formatMs(model.lastLoadMs)}` : ""}` : " · loads on first read"}`
+                  : `Not installed · ${formatBytes(model?.downloadBytes ?? 0)} download`}
+              </div>
+            </div>
+            <div className="row">
+              {!model?.installed && !downloading && (
+                <button
+                  className="btn primary"
+                  onClick={() => {
+                    setError(null);
+                    setProgress({ stage: "downloading", received: 0, total: model?.downloadBytes ?? 0, message: null });
+                    api.downloadModel().catch((e) => setError(errorText(e)));
+                  }}
+                >
+                  Download voices
+                </button>
+              )}
+              {downloading && (
+                <button className="btn" onClick={() => api.cancelDownload()}>
+                  Cancel
+                </button>
+              )}
+              {model?.installed && !downloading && (
+                <button
+                  className="btn subtle"
+                  onClick={() => {
+                    if (confirm("Remove the offline voice model? You can download it again later.")) {
+                      api
+                        .deleteModel()
+                        .then(refresh)
+                        .catch((e) => setError(errorText(e)));
+                    }
+                  }}
+                >
+                  Remove
+                </button>
+              )}
             </div>
           </div>
-          <div className="row">
-            {!model?.installed && !downloading && (
-              <button
-                className="btn primary"
-                onClick={() => {
-                  setError(null);
-                  setProgress({ stage: "downloading", received: 0, total: model?.downloadBytes ?? 0, message: null });
-                  api.downloadModel().catch((e) => setError(errorText(e)));
-                }}
-              >
-                Download voices
-              </button>
-            )}
-            {downloading && (
-              <button className="btn" onClick={() => api.cancelDownload()}>
-                Cancel
-              </button>
-            )}
-            {model?.installed && !downloading && (
-              <button
-                className="btn subtle"
-                onClick={() => {
-                  if (confirm("Remove the offline voice model? You can download it again later.")) {
-                    api.deleteModel().then(refresh).catch((e) => setError(errorText(e)));
-                  }
-                }}
-              >
-                Remove
-              </button>
-            )}
-          </div>
-        </div>
-        {downloading && progress && (
-          <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-            <div className="progress-bar" style={{ width: `${progress.stage === "downloading" ? pct : 100}%` }} />
-            <div className="progress-label">
-              {progress.stage === "downloading" && `Downloading… ${formatBytes(progress.received)} of ${formatBytes(progress.total)} (${pct}%)`}
-              {progress.stage === "verifying" && "Verifying checksum…"}
-              {progress.stage === "extracting" && "Unpacking…"}
+          {downloading && progress && (
+            <div className="progress-row">
+              <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                <div className="progress-bar" style={{ width: `${progress.stage === "downloading" ? pct : 100}%` }} />
+                <div className="progress-label">
+                  {progress.stage === "downloading" && `Downloading… ${formatBytes(progress.received)} of ${formatBytes(progress.total)} (${pct}%)`}
+                  {progress.stage === "verifying" && "Verifying checksum…"}
+                  {progress.stage === "extracting" && "Unpacking…"}
+                </div>
+              </div>
             </div>
-          </div>
-        )}
-        <div className="field-desc fine">
-          Source: k2-fsa/sherpa-onnx release of Kokoro v1.0 · {model?.license}. Stored in your user profile, not in the app folder.
+          )}
         </div>
+        <div className="field-desc fine">Source: k2-fsa/sherpa-onnx release of Kokoro v1.0 · {model?.license}. Stored in your user profile, not in the app folder.</div>
       </div>
 
       <div className="group">
         <h2>Voice</h2>
-        <div className="voice-grid">
-          {info.kokoroVoices.map((v) => (
-            <div key={v.id} className={settings.kokoroVoice === v.id ? "voice checked" : "voice"}>
-              <button className="voice-pick" role="radio" aria-checked={settings.kokoroVoice === v.id} onClick={() => update({ kokoroVoice: v.id })}>
-                <span className="radio-dot" />
-                <span>
-                  <strong>{v.name}</strong>
-                  <span className="field-desc">
-                    {v.accent} · {v.gender}
+        <div className="rows">
+          <div className="voice-rows" role="radiogroup" aria-label="Offline voice">
+            {info.kokoroVoices.map((v) => (
+              <div key={v.id} className={settings.kokoroVoice === v.id ? "voice checked" : "voice"}>
+                <button className="voice-pick" role="radio" aria-checked={settings.kokoroVoice === v.id} onClick={() => update({ kokoroVoice: v.id })}>
+                  <span>
+                    <strong>{v.name}</strong>
+                    <span className="field-desc">
+                      {v.accent} · {v.gender}
+                    </span>
                   </span>
-                </span>
-              </button>
-              <button className="btn small" disabled={!model?.installed} onClick={() => preview(v.id)} aria-label={`Preview ${v.name}`}>
-                {previewing === v.id ? "Stop" : "Preview"}
-              </button>
-            </div>
-          ))}
+                  <span className="radio-dot" />
+                </button>
+                <button className="btn small" disabled={!model?.installed} onClick={() => preview(v.id)} aria-label={`Preview ${v.name}`}>
+                  {previewing === v.id ? "Stop" : "Preview"}
+                </button>
+              </div>
+            ))}
+          </div>
+          <label className="toggle-row">
+            <span>
+              <strong>Keep the voice warm</strong>
+              <span className="field-desc">Load the model when Line to Ear starts so the first read begins quickly (uses ~0.5 GB RAM).</span>
+            </span>
+            <input type="checkbox" role="switch" checked={settings.preloadModel} onChange={(e) => update({ preloadModel: e.target.checked })} />
+          </label>
         </div>
-        <label className="toggle-row">
-          <input type="checkbox" checked={settings.preloadModel} onChange={(e) => update({ preloadModel: e.target.checked })} />
-          <span>
-            <strong>Keep the voice warm</strong>
-            <span className="field-desc">Load the model when Line to Ear starts so the first read begins quickly (uses ~0.5 GB RAM).</span>
-          </span>
-        </label>
       </div>
     </div>
   );
